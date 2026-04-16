@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Request Blood - Red Life Blood Bank Management System">
+  <title>Request Blood - Red Life</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  
+  <style>
+    .request-container {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px;
+      min-height: 70vh;
+    }
+
+    .request-form {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 40px;
+      border-left: 5px solid var(--primary-color);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-header {
+      margin-bottom: 40px;
+      text-align: center;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .form-header h1 {
+      color: var(--primary-color);
+      margin-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--dark-gray);
+      font-size: 1rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 8px rgba(139, 0, 0, 0.2);
+    }
+
+    .blood-group-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .blood-group-selector input[type="radio"] {
+      display: none;
+    }
+
+    .blood-group-selector label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+      margin: 0;
+      background: var(--white);
+    }
+
+    .blood-group-selector input[type="radio"]:checked + label {
+      border-color: var(--primary-color);
+      background: var(--light-bg);
+      color: var(--primary-color);
+    }
+
+    .urgency-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .urgency-selector input[type="radio"] {
+      display: none;
+    }
+
+    .urgency-selector label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin: 0;
+      gap: 8px;
+    }
+
+    .urgency-selector label .icon {
+      font-size: 2rem;
+    }
+
+    .urgency-selector input[type="radio"]:checked + label {
+      border-color: v ar(--primary-color);
+      transform: scale(1.05);
+    }
+
+    .urgency-selector input#normal:checked + label {
+      border-color: #17A2B8;
+      background: rgba(23, 162, 184, 0.1);
+    }
+
+    .urgency-selector input#urgent:checked + label {
+      border-color: #FFC107;
+      background: rgba(255, 193, 7, 0.1);
+    }
+
+    .urgency-selector input#critical:checked + label {
+      border-color: #DC3545;
+      background: rgba(220, 53, 69, 0.1);
+    }
+
+    .stock-indicator {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--light-bg);
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .stock-bar {
+      flex: 1;
+      height: 30px;
+      background: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #ccc;
+    }
+
+    .stock-bar-fill {
+      height: 100%;
+      background: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: width 0.3s ease;
+    }
+
+    .terms-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: var(--light-gray);
+      border-radius: 8px;
+    }
+
+    .terms-checkbox input[type="checkbox"] {
+      margin-top: 3px;
+      width: auto;
+      cursor: pointer;
+    }
+
+    .terms-checkbox label {
+      cursor: pointer;
+      margin: 0;
+      font-weight: 400;
+      font-size: 0.95rem;
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 15px;
+      background: var(--primary-color);
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--secondary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(139, 0, 0, 0.3);
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 15px;
+      background: var(--light-gray);
+      color: var(--dark-gray);
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+      background: var(--border-color);
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .login-prompt {
+      text-align: center;
+      padding: 60px 40px;
+      background: var(--light-bg);
+      border-radius: 10px;
+      margin-top: 40px;
+    }
+
+    .login-prompt h3 {
+      margin-bottom: 15px;
+    }
+
+    .login-prompt p {
+      margin-bottom: 20px;
+      color: #666;
+    }
+
+    @media (max-width: 768px) {
+      .request-form {
+        padding: 25px;
+      }
+
+      .blood-group-selector {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .urgency-selector {
+        grid-template-columns: 1fr;
+      }
+
+      .form-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <div class="logo-icon">+</div>
+        <span>Red Life</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="find-donor.html">Find Donor</a></li>
+        <li><a href="request-blood.html" style="color: var(--primary-color); text-decoration: underline;">Request Blood</a></li>
+        <li><a href="!" id="userMenuLink" style="display: none;">Profile</a></li>
+        <li><button class="btn btn-primary" id="loginBtn" onclick="window.location.href='login.html'">Login</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="request-container">
+    <div id="loginPrompt" class="login-prompt" style="display: none;">
+      <h3>Login Required</h3>
+      <p>You need to be logged in to request blood.</p>
+      <a href="login.html" class="btn btn-primary">Login Here</a>
+    </div>
+
+    <form class="request-form" id="requestForm" style="display: none;">
+      <div class="form-header">
+        <h1>🩸 Request Blood</h1>
+        <p>Fill in the following details to request blood</p>
+      </div>
+
+      <div class="form-group">
+        <label for="patientName">Patient Name *</label>
+        <input type="text" id="patientName" placeholder="Full name of patient" required>
+        <div class="error" id="patientNameError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="patientAge">Patient Age *</label>
+        <input type="number" id="patientAge" min="1" placeholder="Age in years" required>
+        <div class="error" id="patientAgeError"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Blood Group Needed *</label>
+        <div class="blood-group-selector">
+          <input type="radio" id="bg-a-plus" name="bloodGroup" value="A+" required>
+          <label for="bg-a-plus">A+</label>
+          <input type="radio" id="bg-a-minus" name="bloodGroup" value="A-">
+          <label for="bg-a-minus">A-</label>
+          <input type="radio" id="bg-b-plus" name="bloodGroup" value="B+">
+          <label for="bg-b-plus">B+</label>
+          <input type="radio" id="bg-b-minus" name="bloodGroup" value="B-">
+          <label for="bg-b-minus">B-</label>
+          <input type="radio" id="bg-ab-plus" name="bloodGroup" value="AB+">
+          <label for="bg-ab-plus">AB+</label>
+          <input type="radio" id="bg-ab-minus" name="bloodGroup" value="AB-">
+          <label for="bg-ab-minus">AB-</label>
+          <input type="radio" id="bg-o-plus" name="bloodGroup" value="O+">
+          <label for="bg-o-plus">O+</label>
+          <input type="radio" id="bg-o-minus" name="bloodGroup" value="O-">
+          <label for="bg-o-minus">O-</label>
+        </div>
+        <div class="stock-indicator" id="stockIndicator" style="display: none;">
+          <div>Stock:</div>
+          <div class="stock-bar">
+            <div class="stock-bar-fill" id="stockBarFill" style="width: 0%;">0 units</div>
+          </div>
+        </div>
+        <div class="error" id="bloodGroupError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="unitsNeeded">Units Needed (1-10) *</label>
+        <input type="number" id="unitsNeeded" min="1" max="10" value="1" required>
+        <div class="error" id="unitsError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="hospitalName">Hospital Name *</label>
+        <input type="text" id="hospitalName" placeholder="Name of hospital" required>
+        <div class="error" id="hospitalNameError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="hospitalDivision">Hospital Division *</label>
+        <select id="hospitalDivision" onchange="updateHospitalDistricts()" required>
+          <option value="">Select Division</option>
+        </select>
+        <div class="error" id="hospitalDivisionError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="hospitalDistrict">Hospital District *</label>
+        <select id="hospitalDistrict" required>
+          <option value="">Select District</option>
+        </select>
+        <div class="error" id="hospitalDistrictError"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Urgency Level *</label>
+        <div class="urgency-selector">
+          <input type="radio" id="normal" name="urgency" value="normal" required>
+          <label for="normal"><span class="icon">📋</span> Normal</label>
+
+          <input type="radio" id="urgent" name="urgency" value="urgent">
+          <label for="urgent"><span class="icon">⚠️</span> Urgent</label>
+
+          <input type="radio" id="critical" name="urgency" value="critical">
+          <label for="critical"><span class="icon">🚨</span> Critical</label>
+        </div>
+        <div class="error" id="urgencyError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="neededByDate">Needed By Date *</label>
+        <input type="date" id="neededByDate" required>
+        <div class="error" id="dateError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="contactPhone">Your Contact Phone *</label>
+        <input type="tel" id="contactPhone" placeholder="01712345678" required>
+        <div class="error" id="phoneError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="additionalNotes">Additional Notes</label>
+        <textarea id="additionalNotes" placeholder="Any additional information..."></textarea>
+      </div>
+
+      <div class="terms-checkbox">
+        <input type="checkbox" id="agreeTerms" required>
+        <label for="agreeTerms">
+          I hereby declare that the above information is true and correct. I also agree to Red Life's terms of service.
+        </label>
+      </div>
+
+      <div class="form-buttons">
+        <button type="submit" class="btn-submit">Submit Request</button>
+        <button type="button" class="btn-cancel" onclick="window.history.back()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Check login status
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getCurrentUser();
+      
+      if (!isLoggedIn()) {
+        document.getElementById('loginPrompt').style.display = 'block';
+        document.getElementById('requestForm').style.display = 'none';
+      } else {
+        document.getElementById('loginPrompt').style.display = 'none';
+        document.getElementById('requestForm').style.display = 'block';
+        initializeForm();
+        checkLoginStatus();
+      }
+    });
+
+    function checkLoginStatus() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('loginBtn').textContent = 'Logout';
+        document.getElementById('loginBtn').onclick = logout;
+        document.getElementById('userMenuLink').style.display = 'block';
+        document.getElementById('userMenuLink').textContent = user.email;
+      }
+    }
+
+    function initializeForm() {
+      populateDivisions();
+      addBloodGroupListener();
+      setMinDate();
+    }
+
+    function populateDivisions() {
+      const divisions = getBangladeshDivisions();
+      const select = document.getElementById('hospitalDivision');
+      
+      divisions.forEach(division => {
+        const option = document.createElement('option');
+        option.value = division;
+        option.textContent = division;
+        select.appendChild(option);
+      });
+    }
+
+    function updateHospitalDistricts() {
+      const division = document.getElementById('hospitalDivision').value;
+      const districtSelect = document.getElementById('hospitalDistrict');
+      districtSelect.innerHTML = '<option value="">Select District</option>';
+      
+      if (division) {
+        const districts = getDistricts(division);
+        districts.forEach(dist => {
+          const option = document.createElement('option');
+          option.value = dist;
+          option.textContent = dist;
+          districtSelect.appendChild(option);
+        });
+      }
+    }
+
+    function addBloodGroupListener() {
+      document.querySelectorAll('input[name="bloodGroup"]').forEach(input => {
+        input.addEventListener('change', updateStockIndicator);
+      });
+    }
+
+    async function updateStockIndicator() {
+      const bloodGroup = document.querySelector('input[name="bloodGroup"]:checked')?.value;
+      if (!bloodGroup) return;
+
+      try {
+        const response = await apiGet(`/stock/${bloodGroup}`);
+        
+        if (response.success) {
+          const units = response.data.units_available;
+          const indicator = document.getElementById('stockIndicator');
+          const barFill = document.getElementById('stockBarFill');
+          
+          const maxUnits = 100;
+          const percentage = Math.min((units / maxUnits) * 100, 100);
+          let color = '#dc3545';
+          
+          if (units > 10) {
+            color = '#28a745';
+          } else if (units > 0) {
+            color = '#ffc107';
+          }
+          
+          barFill.style.width = percentage + '%';
+          barFill.style.background = color;
+          barFill.textContent = units + ' units';
+          indicator.style.display = 'flex';
+        }
+      } catch (error) {
+        console.error('Error fetching stock:', error);
+      }
+    }
+
+    function setMinDate() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dateString = tomorrow.toISOString().split('T')[0];
+      document.getElementById('neededByDate').min = dateString;
+      document.getElementById('neededByDate').value = dateString;
+    }
+
+    document.getElementById('requestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!validateForm()) return;
+
+      const formData = {
+        patient_name: document.getElementById('patientName').value,
+        blood_group: document.querySelector('input[name="bloodGroup"]:checked').value,
+        units_needed: parseInt(document.getElementById('unitsNeeded').value),
+        hospital_name: document.getElementById('hospitalName').value,
+        hospital_division: document.getElementById('hospitalDivision').value,
+        hospital_district: document.getElementById('hospitalDistrict').value,
+        urgency: document.querySelector('input[name="urgency"]:checked').value,
+        needed_by_date: document.getElementById('neededByDate').value,
+        contact_phone: document.getElementById('contactPhone').value,
+        note: document.getElementById('additionalNotes').value || null,
+      };
+
+      showSpinner();
+
+      try {
+        const response = await apiPost('/requests', formData);
+        hideSpinner();
+
+        if (response.success) {
+          showToast('Blood request submitted successfully!', 'success');
+          
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1500);
+        } else {
+          showToast(response.message || 'Failed to submit request', 'error');
+        }
+      } catch (error) {
+        hideSpinner();
+        showToast('An error occurred', 'error');
+        console.error('Request error:', error);
+      }
+    });
+
+    function validateForm() {
+      const errors = {};
+
+      const patientName = document.getElementById('patientName').value.trim();
+      const patientAge = document.getElementById('patientAge').value;
+      const contactPhone = document.getElementById('contactPhone').value;
+
+      if (!patientName) errors.patientNameError = 'Patient name is required';
+      if (!patientAge || patientAge < 1) errors.patientAgeError = 'Valid age is required';
+      if (!formatPhone(contactPhone)) errors.phoneError = 'Valid phone is required';
+
+      const bloodGroup = document.querySelector('input[name="bloodGroup"]:checked');
+      if (!bloodGroup) errors.bloodGroupError = 'Blood group is required';
+
+      const urgency = document.querySelector('input[name="urgency"]:checked');
+      if (!urgency) errors.urgencyError = 'Urgency level is required';
+
+      Object.keys(errors).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+          element.textContent = errors[key];
+          element.classList.add('show');
+        }
+      });
+
+      return Object.keys(errors).length === 0;
+    }
+  </script>
+</body>
+</html>

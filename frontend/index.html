@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Red Life - Bangladesh's trusted blood bank management system connecting donors with those in need">
+  <meta name="keywords" content="blood bank, blood donation, Bangladesh, healthcare">
+  <meta property="og:title" content="Red Life - Blood Bank Management System">
+  <meta property="og:description" content="Connect with blood donors and save lives">
+  <meta property="og:image" content="assets/logo.svg">
+  <title>Red Life - Blood Bank Management System</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%238B0000'/><text x='50' y='60' font-size='60' fill='white' text-anchor='middle' font-weight='bold'>+</text></svg>">
+</head>
+<body>
+  <!-- =========================================
+       NAVIGATION BAR
+       ========================================= -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <div class="logo-icon">+</div>
+        <span>Red Life</span>
+      </div>
+      
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="find-donor.html">Find Donor</a></li>
+        <li><a href="request-blood.html">Request Blood</a></li>
+        <li><a href="#donate">Donate</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="login.html" class="btn btn-primary" style="margin: 0;">Login</a></li>
+      </ul>
+      
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================
+       HERO SECTION
+       ========================================= -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="bengali">রক্ত দিন, জীবন বাঁচান</div>
+        <h1>Donate Blood, Save Lives</h1>
+        <p class="subtitle">
+          Bangladesh's trusted blood bank management system — connecting donors with those in need. 
+          Find blood quickly, manage donations efficiently, and save lives together.
+        </p>
+        <div class="hero-buttons">
+          <a href="register.html" class="btn btn-primary btn-lg">Donate Blood</a>
+          <a href="request-blood.html" class="btn btn-outline btn-lg">Request Blood</a>
+        </div>
+      </div>
+      <div class="hero-illustration">🩸</div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       STATS BAR
+       ========================================= -->
+  <section class="stats">
+    <div class="stats-container">
+      <div class="stat-item">
+        <h3 id="donors-count">1,200+</h3>
+        <p>Active Donors</p>
+      </div>
+      <div class="stat-item">
+        <h3 id="units-count">850+</h3>
+        <p>Blood Units Available</p>
+      </div>
+      <div class="stat-item">
+        <h3 id="lives-count">3,500+</h3>
+        <p>Lives Saved</p>
+      </div>
+      <div class="stat-item">
+        <h3 id="hospitals-count">45+</h3>
+        <p>Hospitals Connected</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       BLOOD GROUP AVAILABILITY
+       ========================================= -->
+  <section class="blood-groups">
+    <div class="container">
+      <div class="section-title">
+        <h2>Blood Group Availability</h2>
+        <p>Real-time blood stock across all blood groups</p>
+      </div>
+      <div class="blood-groups-container" id="bloodGroupsContainer">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       HOW IT WORKS
+       ========================================= -->
+  <section class="how-it-works section">
+    <div class="container">
+      <div class="section-title">
+        <h2>How Red Life Works</h2>
+        <p>Three simple steps to connect donors and save lives</p>
+      </div>
+      <div class="steps-container">
+        <div class="step card">
+          <div class="step-number">1</div>
+          <h3>Register</h3>
+          <p>Create an account as a donor, patient, or hospital. Sign up in just a few minutes with your location details.</p>
+        </div>
+        <div class="step card">
+          <div class="step-number">2</div>
+          <h3>Search or Request</h3>
+          <p>Find available donors in your area or post a blood request. Our system matches you with nearby blood banks.</p>
+        </div>
+        <div class="step card">
+          <div class="step-number">3</div>
+          <h3>Save Lives</h3>
+          <p>Connect with donors, arrange donations, and receive life-saving blood when needed. Together we make a difference.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       QUICK SEARCH
+       ========================================= -->
+  <section class="section" style="background: var(--light-bg);">
+    <div class="container">
+      <div class="section-title">
+        <h2>Find a Donor Near You</h2>
+        <p>Filter by blood group and location</p>
+      </div>
+      <div class="quick-search">
+        <form class="search-form" onsubmit="quickSearch(event)">
+          <div class="form-group">
+            <label>Blood Group</label>
+            <select id="searchBloodGroup">
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Division</label>
+            <select id="searchDivision" onchange="updateSearchDistricts()">
+              <option value="">Select Division</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>District</label>
+            <select id="searchDistrict">
+              <option value="">Select District</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Search Now</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       TESTIMONIALS
+       ========================================= -->
+  <section class="section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Success Stories</h2>
+        <p>Real stories from people who have been helped by Red Life</p>
+      </div>
+      <div class="testimonials-container">
+        <div class="card testimonial">
+          <p style="font-style: italic; margin-bottom: 15px;">
+            "Red Life helped me find blood for my father's emergency surgery. The system is amazing and so easy to use!"
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">FK</div>
+            <div>
+              <strong>Fatima Khan</strong>
+              <p style="font-size: 0.9rem; color: #999;">Dhaka, Bangladesh</p>
+            </div>
+          </div>
+        </div>
+        <div class="card testimonial">
+          <p style="font-style: italic; margin-bottom: 15px;">
+            "As a donor, I love being part of Red Life. Knowing that my donation saves lives brings me so much joy."
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">MR</div>
+            <div>
+              <strong>Mohammad Rahim</strong>
+              <p style="font-size: 0.9rem; color: #999;">Chittagong, Bangladesh</p>
+            </div>
+          </div>
+        </div>
+        <div class="card testimonial">
+          <p style="font-style: italic; margin-bottom: 15px;">
+            "This platform has revolutionized how we manage blood inventory at our hospital. Highly recommended!"
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">DR</div>
+            <div>
+              <strong>Dr. Rahman</strong>
+              <p style="font-size: 0.9rem; color: #999;">Hospital Manager, Rajshahi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       EMERGENCY BANNER
+       ========================================= -->
+  <section class="emergency-banner">
+    <div class="container">
+      <h3>🚨 Emergency Blood Needed?</h3>
+      <p style="margin-bottom: 10px; font-size: 1.1rem;">Call Bangladesh Blood Hotline</p>
+      <div class="phone">16999</div>
+      <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.9;">Available 24/7</p>
+    </div>
+  </section>
+
+  <!-- =========================================
+       FOOTER
+       ========================================= -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Red Life</h4>
+          <p>Bangladesh's trusted blood bank management system, connecting donors with those in need to save lives every day.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="find-donor.html">Find Donor</a></li>
+            <li><a href="request-blood.html">Request Blood</a></li>
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <ul>
+            <li>Email: info@redlife.com</li>
+            <li>Phone: 16999</li>
+            <li>Emergency: 16999</li>
+            <li>Address: Dhaka, Bangladesh</li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Follow Us</h4>
+          <div class="social-icons">
+            <a href="#" title="Facebook">f</a>
+            <a href="#" title="Twitter">𝕏</a>
+            <a href="#" title="Instagram">📷</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 Red Life | Made with ❤️ in Bangladesh | Saving Lives, One Drop at a Time</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script>
+    // =========================================
+    // Navigation Functionality
+    // =========================================
+    const navbar = document.getElementById('navbar');
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+
+    // Sticky navbar on scroll
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile menu toggle
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Close menu when link is clicked
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // =========================================
+    // Load Blood Availability
+    // =========================================
+    async function loadBloodGroups() {
+      try {
+        const response = await apiGet('/stock');
+        if (response.success && response.data) {
+          const container = document.getElementById('bloodGroupsContainer');
+          container.innerHTML = '';
+          
+          response.data.forEach(stock => {
+            const status = stock.stock_status;
+            const statusColor = status === 'HIGH' ? '#28A745' : status === 'MEDIUM' ? '#FFC107' : '#DC3545';
+            
+            const card = document.createElement('div');
+            card.className = 'blood-group-card';
+            card.style.borderColor = bloodGroupColor(stock.blood_group);
+            card.innerHTML = `
+              <div class="group">${stock.blood_group}</div>
+              <div class="units">${stock.units_available}</div>
+              <div class="label" style="color: ${statusColor}; font-weight: 600;">${status}</div>
+            `;
+            container.appendChild(card);
+          });
+        }
+      } catch (error) {
+        console.error('Error loading blood groups:', error);
+      }
+    }
+
+    // =========================================
+    // Populate Search Divisions
+    // =========================================
+    function populateDivisions() {
+      const divisions = getBangladeshDivisions();
+      const select = document.getElementById('searchDivision');
+      
+      divisions.forEach(division => {
+        const option = document.createElement('option');
+        option.value = division;
+        option.textContent = division;
+        select.appendChild(option);
+      });
+    }
+
+    function updateSearchDistricts() {
+      const division = document.getElementById('searchDivision').value;
+      const district = document.getElementById('searchDistrict');
+      district.innerHTML = '<option value="">Select District</option>';
+      
+      if (division) {
+        const districts = getDistricts(division);
+        districts.forEach(d => {
+          const option = document.createElement('option');
+          option.value = d;
+          option.textContent = d;
+          district.appendChild(option);
+        });
+      }
+    }
+
+    // =========================================
+    // Quick Search
+    // =========================================
+    function quickSearch(event) {
+      event.preventDefault();
+      const bloodGroup = document.getElementById('searchBloodGroup').value;
+      const division = document.getElementById('searchDivision').value;
+      const district = document.getElementById('searchDistrict').value;
+
+      const params = new URLSearchParams();
+      if (bloodGroup) params.append('blood_group', bloodGroup);
+      if (division) params.append('division', division);
+      if (district) params.append('district', district);
+
+      window.location.href = `find-donor.html?${params.toString()}`;
+    }
+
+    // =========================================
+    // Initialize Page
+    // =========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBloodGroups();
+      populateDivisions();
+    });
+  </script>
+</body>
+</html>

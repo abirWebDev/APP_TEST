@@ -1,0 +1,181 @@
+╔════════════════════════════════════════════════════════════════╗
+║           🩸 RED LIFE - QUICK START REFERENCE 🩸              ║
+║        Blood Bank Management System for Bangladesh             ║
+╚════════════════════════════════════════════════════════════════╝
+
+┌─ FASTEST WAY TO LAUNCH (Copy & Paste) ─────────────────────────┐
+│                                                                  │
+│ 1. Run Setup Wizard:                                            │
+│    Double-click: RUN_SETUP_WIZARD.bat                           │
+│                                                                  │
+│ 2. Run Backend Script (Keep this window open):                  │
+│    Double-click: start-backend.bat                              │
+│                                                                  │
+│ 3. Open in Browser:                                             │
+│    http://localhost/red-life/frontend/index.html               │
+│                                                                  │
+│ 🎉 DONE! Start testing now                                      │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ PRE-REQUISITES (Before Starting) ─────────────────────────────┐
+│                                                                  │
+│ ✅ XAMPP Installed & Running (MySQL + Apache)                   │
+│ ✅ Node.js Installed                                            │
+│ ✅ Project in: C:\xampp\htdocs\red-life\                        │
+│                                                                  │
+│ To verify:                                                      │
+│ • XAMPP Panel - MySQL and Apache should be GREEN                │
+│ • cmd.exe → node --version (should show version)                │
+│ • cmd.exe → npm --version (should show version)                 │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ WHAT EACH SCRIPT DOES ─────────────────────────────────────────┐
+│                                                                  │
+│ RUN_SETUP_WIZARD.bat                                            │
+│   → Initializes database                                        │
+│   → Installs Node packages                                      │
+│   → Checks configuration                                        │
+│   → Shows next steps                                            │
+│                                                                  │
+│ start-backend.bat                                               │
+│   → Starts Express API server on port 5000                      │
+│   → Connects to MySQL                                           │
+│   → Logs incoming requests                                      │
+│   → Keep this running while testing!                            │
+│                                                                  │
+│ setup-database.bat                                              │
+│   → Creates red_life_db database                                │
+│   → Creates all required tables                                 │
+│   → Can be re-run to reset database                             │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ TESTING WORKFLOW ──────────────────────────────────────────────┐
+│                                                                  │
+│ URL: http://localhost/red-life/frontend/index.html              │
+│                                                                  │
+│ 1. Click REGISTER                                               │
+│    • Name: Test User                                            │
+│    • Email: test@example.com                                    │
+│    • Phone: 01700000000                                         │
+│    • Password: test123                                          │
+│    • Role: Donor (or Requester)                                 │
+│    • Blood Group: O+                                            │
+│    → Click Register                                             │
+│                                                                  │
+│ 2. You're redirected to LOGIN                                   │
+│    • Email: test@example.com                                    │
+│    • Password: test123                                          │
+│    → Click Login                                                │
+│                                                                  │
+│ 3. Explore (depends on role)                                    │
+│    • Donor: View "Nearby Requests" → Click "I Can Help"         │
+│    • Requester: Click "Request Blood" → Submit form             │
+│    • Admin: Click "Dashboard" → View statistics                 │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ CHECK IF EVERYTHING IS WORKING ───────────────────────────────┐
+│                                                                  │
+│ ✅ Backend Running?                                             │
+│    Open: http://localhost:5000/api/health                       │
+│    Should see: {"success":true,"message":"Red Life API is..."}  │
+│                                                                  │
+│ ✅ Database Connected?                                          │
+│    Look at backend terminal for: ✓ MySQL Database Connected    │
+│                                                                  │
+│ ✅ Frontend Loads?                                              │
+│    Open: http://localhost/red-life/frontend/index.html          │
+│    Should see: Red Life header and buttons                      │
+│                                                                  │
+│ ✅ Can Register?                                                │
+│    Try registering → Should see success message                 │
+│                                                                  │
+├─ If something fails, check TROUBLESHOOTING below ────────────────┤
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ TROUBLESHOOTING IN 30 SECONDS ────────────────────────────────┐
+│                                                                  │
+│ ❌ Database Error?                                              │
+│    → Check XAMPP MySQL is running (green light)                 │
+│    → Run: setup-database.bat                                    │
+│                                                                  │
+│ ❌ Backend won't start?                                         │
+│    → Delete "backend\node_modules" folder                       │
+│    → Run: start-backend.bat (it will reinstall)                 │
+│                                                                  │
+│ ❌ Can't reach API?                                             │
+│    → Confirm backend terminal shows "Server running on..."      │
+│    → Test: http://localhost:5000/api/health                     │
+│                                                                  │
+│ ❌ CORS errors in browser?                                      │
+│    → Restart backend (Ctrl+C, then start-backend.bat)           │
+│    → Check backend/.env has CORS_ORIGIN set                     │
+│                                                                  │
+│ ❌ Login fails?                                                 │
+│    → Make sure you registered first                             │
+│    → Check backend console for error messages                   │
+│    → Try registering with different email                       │
+│                                                                  │
+│ For detailed help, see: COMPLETE_XAMPP_SETUP_GUIDE.md           │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ SERVICES CHECKLIST BEFORE TESTING ────────────────────────────┐
+│                                                                  │
+│ Before testing, make sure ALL are running:                      │
+│                                                                  │
+│ ☑ XAMPP MySQL           - Green indicator in XAMPP panel        │
+│ ☑ XAMPP Apache          - Green indicator in XAMPP panel        │
+│ ☑ Node.js Backend       - Running start-backend.bat             │
+│                                                                  │
+│ If any is missing, the application will NOT work!               │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ PROJECT STRUCTURE ─────────────────────────────────────────────┐
+│                                                                  │
+│ 📁 red-life/                                                    │
+│    ├─ backend/              (Node.js Express API)               │
+│    │  ├─ server.js                                              │
+│    │  ├─ .env               (Configuration)                     │
+│    │  └─ routes/            (API endpoints)                     │
+│    │                                                             │
+│    ├─ frontend/             (HTML/CSS/JS)                       │
+│    │  ├─ index.html                                             │
+│    │  ├─ login.html                                             │
+│    │  ├─ register.html                                          │
+│    │  ├─ js/api.js                                              │
+│    │  └─ css/               (Styles)                            │
+│    │                                                             │
+│    ├─ database/                                                 │
+│    │  └─ red_life_db.sql    (Database schema)                   │
+│    │                                                             │
+│    └─ Batch Scripts                                             │
+│       ├─ RUN_SETUP_WIZARD.bat                                   │
+│       ├─ start-backend.bat                                      │
+│       └─ setup-database.bat                                     │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─ PORT INFORMATION ──────────────────────────────────────────────┐
+│                                                                  │
+│ XAMPP Apache    : Port 80   → http://localhost                  │
+│ XAMPP MySQL     : Port 3306 → localhost:3306                    │
+│ Node.js Backend : Port 5000 → http://localhost:5000             │
+│                                                                  │
+│ Frontend runs on Apache (port 80)                               │
+│ Backend runs on Node.js (port 5000)                             │
+│ They communicate via API calls                                  │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+╔════════════════════════════════════════════════════════════════╗
+║                     YOU'RE ALL SET! 🚀                         ║
+║                                                                ║
+║  Next Step: Double-click RUN_SETUP_WIZARD.bat                 ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝

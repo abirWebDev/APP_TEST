@@ -1,0 +1,208 @@
+/**
+ * =========================================
+ * Responsive Design Stylesheet
+ * File: css/responsive.css
+ * Purpose: Mobile-first responsive styles
+ * =========================================
+ */
+
+/* Print Styles */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .navbar,
+  footer,
+  .sidebar,
+  .btn,
+  .action-buttons {
+    display: none;
+  }
+
+  .certificate-page {
+    page-break-after: always;
+    page: A4;
+  }
+
+  .certificate {
+    border: 3px double var(--primary-color);
+    padding: 40px;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+}
+
+/* Small devices (320px and up) */
+@media screen and (min-width: 320px) {
+  .container {
+    padding: 0 15px;
+  }
+
+  .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .section {
+    padding: 30px 15px;
+  }
+
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.1rem; }
+}
+
+/* Extra small devices (480px and up) */
+@media screen and (min-width: 480px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.8rem; }
+  h3 { font-size: 1.3rem; }
+
+  .section {
+    padding: 40px 20px;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .form-group input,
+  .form-group select {
+    font-size: 16px;
+  }
+}
+
+/* Tablets (768px and up) */
+@media screen and (min-width: 768px) {
+  h1 { font-size: 2.5rem; }
+  h2 { font-size: 2rem; }
+  h3 { font-size: 1.5rem; }
+
+  .section {
+    padding: 60px 20px;
+  }
+
+  .nav-links {
+    display: flex !important;
+  }
+
+  .hamburger {
+    display: none !important;
+  }
+
+  .blood-groups-container {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+
+  .stats-container {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+
+  .form-buttons {
+    flex-direction: row;
+  }
+}
+
+/* Laptops (1024px and up) */
+@media screen and (min-width: 1024px) {
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .dashboard-container {
+    grid-template-columns: 250px 1fr;
+  }
+}
+
+/* Large screens (1440px and up) */
+@media screen and (min-width: 1440px) {
+  .container {
+    max-width: 1320px;
+  }
+}
+
+/* Touch-friendly sizing */
+@media (hover: none) and (pointer: coarse) {
+  .btn,
+  button,
+  a[role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    min-width: 50px;
+    min-height: 50px;
+    padding: 15px 25px;
+  }
+
+  .sidebar-nav a,
+  .nav-links a {
+    padding: 20px;
+  }
+}
+
+/* Landscape orientation adjustments */
+@media (orientation: landscape) and (max-height: 600px) {
+  .navbar {
+    padding: 10px 0;
+  }
+
+  .section {
+    padding: 20px;
+  }
+
+  .hero {
+    min-height: 400px;
+    padding: 30px 20px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --white: #1a1a1a;
+    --dark-gray: #e0e0e0;
+    --light-gray: #2a2a2a;
+    --border-color: #404040;
+  }
+
+  body {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+
+  .card,
+  .form-group input,
+  .form-group select,
+  .navbar {
+    background: #2a2a2a;
+    border-color: #404040;
+  }
+
+  .form-group input::placeholder,
+  .form-group select::placeholder {
+    color: #888;
+  }
+}
+
+/* High DPI screens */
+@media (-webkit-min-device-pixel-ratio: 2),
+       (min-resolution: 192dpi) {
+  .logo-icon {
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

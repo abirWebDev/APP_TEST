@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Register for Red Life - Blood Bank Management System">
+  <title>Red Life - Register</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  
+  <style>
+    .register-container {
+      background: linear-gradient(135deg, var(--light-bg) 0%, #FFE0E0 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .register-form-container {
+      background: var(--white);
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      padding: 50px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .register-header h1 {
+      color: var(--primary-color);
+      margin-bottom: 10px;
+    }
+
+    .register-header p {
+      color: #666;
+    }
+
+    .progress-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .progress-bar::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--border-color);
+      z-index: 0;
+    }
+
+    .progress-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--border-color);
+      border: 2px solid var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #999;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-step.active {
+      background: var(--primary-color);
+      color: var(--white);
+      font-size: 1.2rem;
+    }
+
+    .progress-step.completed {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .form-step {
+      display: none;
+    }
+
+    .form-step.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark-gray);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 5px rgba(139, 0, 0, 0.2);
+    }
+
+    .form-group.password-group {
+      position: relative;
+    }
+
+    .password-strength {
+      margin-top: 5px;
+      height: 4px;
+      background: var(--border-color);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.3s ease;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .role-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .role-option {
+      padding: 15px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .role-option input[type="radio"] {
+      display: none;
+    }
+
+    .role-option input[type="radio"]:checked + .role-label {
+      border-color: var(--primary-color);
+      background: var(--light-bg);
+      color: var(--primary-color);
+    }
+
+    .role-label {
+      display: block;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .donor-fields {
+      display: none;
+      border-top: 2px solid var(--border-color);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    .donor-fields.active {
+      display: block;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      cursor: pointer;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .form-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back {
+      background: var(--light-gray);
+      color: var(--dark-gray);
+    }
+
+    .btn-back:hover {
+      background: var(--border-color);
+    }
+
+    .btn-next {
+      background: var(--primary-color);
+      color: var(--white);
+    }
+
+    .btn-next:hover {
+      background: var(--secondary-color);
+    }
+
+    .btn-next:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .terms-checkbox {
+      margin-top: 20px;
+    }
+
+    .terms-checkbox input {
+      margin-right: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+      .register-form-container {
+        padding: 30px 20px;
+      }
+
+      .progress-bar {
+        margin-bottom: 30px;
+      }
+
+      .progress-step {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <div class="register-form-container">
+      <div class="register-header">
+        <h1>🩸 Join Red Life</h1>
+        <p>Register to become a blood donor or request blood</p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div class="progress-step active" onclick="goToStep(1)">1</div>
+        <div class="progress-step" onclick="goToStep(2)">2</div>
+        <div class="progress-step" onclick="goToStep(3)">3</div>
+      </div>
+
+      <form id="registerForm">
+        <!-- Step 1: Personal Info -->
+        <div class="form-step step-1 active">
+          <h3 style="margin-bottom: 25px;">Personal Information</h3>
+
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Your full name" required>
+            <div class="error" id="nameError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="your@email.com" required>
+            <div class="error" id="emailError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number (01XXXXXXXXX)</label>
+            <input type="tel" id="phone" placeholder="01712345678" required>
+            <div class="error" id="phoneError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="nid">NID Number</label>
+            <input type="text" id="nid" placeholder="Your NID" required>
+            <div class="error" id="nidError"></div>
+          </div>
+
+          <div class="form-group password-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="At least 6 characters" required>
+            <div class="password-strength">
+              <div class="password-strength-bar"></div>
+            </div>
+            <div class="error" id="passwordError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+            <div class="error" id="confirmError"></div>
+          </div>
+
+          <div class="form-buttons">
+            <button type="button" class="btn-next" onclick="nextStep()">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Location & Role -->
+        <div class="form-step step-2">
+          <h3 style="margin-bottom: 25px;">Location & Role</h3>
+
+          <div class="form-group">
+            <label for="division">Division</label>
+            <select id="division" onchange="updateDistricts()" required>
+              <option value="">Select Division</option>
+            </select>
+            <div class="error" id="divisionError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="district">District</label>
+            <select id="district" required>
+              <option value="">Select District</option>
+            </select>
+            <div class="error" id="districtError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="thana">Thana/Upazila</label>
+            <input type="text" id="thana" placeholder="Your thana/upazila">
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" required>
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+            <div class="error" id="bloodGroupError"></div>
+          </div>
+
+          <div class="form-group">
+            <label>I want to register as:</label>
+            <div class="role-options">
+              <div class="role-option">
+                <input type="radio" id="roleDonor" name="role" value="donor" onchange="toggleDonorFields()">
+                <label for="roleDonor" class="role-label">💉 Blood Donor</label>
+              </div>
+              <div class="role-option">
+                <input type="radio" id="roleRequester" name="role" value="requester" onchange="toggleDonorFields()">
+                <label for="roleRequester" class="role-label">🏥 Patient/Requester</label>
+              </div>
+            </div>
+            <div class="error" id="roleError"></div>
+          </div>
+
+          <div class="form-buttons">
+            <button type="button" class="btn-back" onclick="previousStep()">Back</button>
+            <button type="button" class="btn-next" onclick="nextStep()">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Donor Information (Conditional) -->
+        <div class="form-step step-3">
+          <h3 style="margin-bottom: 25px;">Donor Information</h3>
+          <p style="color: #666; margin-bottom: 20px;">Complete your donor profile</p>
+
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" min="18" placeholder="Your age">
+          </div>
+
+          <div class="form-group">
+            <label for="weight">Weight (kg) - minimum 50kg</label>
+            <input type="number" id="weight" min="50" placeholder="Your weight in kg">
+          </div>
+
+          <div class="form-group">
+            <label for="lastDonation">Last Donation Date (if any)</label>
+            <input type="date" id="lastDonation">
+          </div>
+
+          <div class="form-group">
+            <label>Medical Conditions (select if applicable)</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="diabetes" value="Diabetes">
+                <label for="diabetes">Diabetes</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="bloodPressure" value="High Blood Pressure">
+                <label for="bloodPressure">High BP</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="hepatitis" value="Hepatitis">
+                <label for="hepatitis">Hepatitis</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="asthma" value="Asthma">
+                <label for="asthma">Asthma</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="terms-checkbox">
+            <input type="checkbox" id="agreeTerms" required>
+            <label for="agreeTerms">
+              I agree to the terms and conditions and give permission to store my health information
+            </label>
+            <div class="error" id="termsError"></div>
+          </div>
+
+          <div class="form-buttons">
+            <button type="button" class="btn-back" onclick="previousStep()">Back</button>
+            <button type="submit" class="btn-next">Create Account</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let currentStep = 1;
+
+    // Initialize form
+    function initForm() {
+      const divisions = getBangladeshDivisions();
+      const divisionSelect = document.getElementById('division');
+      
+      divisions.forEach(div => {
+        const option = document.createElement('option');
+        option.value = div;
+        option.textContent = div;
+        divisionSelect.appendChild(option);
+      });
+
+      // Password strength indicator
+      document.getElementById('password').addEventListener('input', function() {
+        const strength = calculatePasswordStrength(this.value);
+        const bar = document.querySelector('.password-strength-bar');
+        bar.style.width = strength + '%';
+        bar.style.background = strength < 30 ? '#dc3545' : strength < 70 ? '#ffc107' : '#28a745';
+      });
+
+      // Show Step 3 only if registering as donor
+      document.getElementById('roleRequester').addEventListener('change', () => {
+        if (!isFormValid()) return;
+        const nextBtn = document.querySelector('.step-2 .btn-next');
+        nextBtn.textContent = 'Register';
+      });
+
+      document.getElementById('roleDonor').addEventListener('change', () => {
+        const nextBtn = document.querySelector('.step-2 .btn-next');
+        nextBtn.textContent = 'Next';
+      });
+    }
+
+    function calculatePasswordStrength(password) {
+      let strength = 0;
+      if (password.length >= 6) strength += 20;
+      if (password.length >= 8) strength += 20;
+      if (/[a-z]/.test(password)) strength += 20;
+      if (/[A-Z]/.test(password)) strength += 20;
+      if (/[0-9]/.test(password)) strength += 10;
+      if (/[^a-zA-Z0-9]/.test(password)) strength += 10;
+      return Math.min(strength, 100);
+    }
+
+    function toggleDonorFields() {
+      const isDonor = document.getElementById('roleDonor').checked;
+      // Donor fields will be shown in step 3 based on role selection
+    }
+
+    function updateDistricts() {
+      const division = document.getElementById('division').value;
+      const districtSelect = document.getElementById('district');
+      districtSelect.innerHTML = '<option value="">Select District</option>';
+      
+      if (division) {
+        const districts = getDistricts(division);
+        districts.forEach(dist => {
+          const option = document.createElement('option');
+          option.value = dist;
+          option.textContent = dist;
+          districtSelect.appendChild(option);
+        });
+      }
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.step-${step}`).classList.add('active');
+
+      document.querySelectorAll('.progress-step').forEach((el, i) => {
+        el.classList.remove('active', 'completed');
+        if (i + 1 < step) {
+          el.classList.add('completed');
+          el.textContent = '✓';
+        } else if (i + 1 === step) {
+          el.classList.add('active');
+          el.textContent = step;
+        } else {
+          el.textContent = i + 1;
+        }
+      });
+
+      // Show Step 3 only if donor
+      if (step === 3) {
+        const isDonor = document.getElementById('roleDonor').checked;
+        if (!isDonor) {
+          // Skip to submission if requester
+          submitForm();
+          return;
+        }
+      }
+
+      currentStep = step;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStep() {
+      if (!isFormValid(currentStep)) return;
+      const nextStep = currentStep + 1;
+      if (nextStep <= 3) {
+        showStep(nextStep);
+      }
+    }
+
+    function previousStep() {
+      if (currentStep > 1) {
+        showStep(currentStep - 1);
+      }
+    }
+
+    function goToStep(step) {
+      if (step < currentStep) {
+        showStep(step);
+      }
+    }
+
+    function isFormValid(step = currentStep) {
+      const errors = {};
+      let hasErrors = false;
+
+      if (step === 1 || step === undefined) {
+        const name = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const nid = document.getElementById('nid').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!name) errors.nameError = 'Full name is required';
+        if (!email) errors.emailError = 'Email is required';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.emailError = 'Valid email required';
+        if (!phone || !/^01\d{9}$/.test(phone)) errors.phoneError = 'Valid Bangladesh phone required';
+        if (!nid) errors.nidError = 'NID is required';
+        if (password.length < 6) errors.passwordError = 'Password must be at least 6 characters';
+        if (password !== confirmPassword) errors.confirmError = 'Passwords do not match';
+      }
+
+      if (step === 2 || step === undefined) {
+        const division = document.getElementById('division').value;
+        const district = document.getElementById('district').value;
+        const bloodGroup = document.getElementById('bloodGroup').value;
+        const role = document.querySelector('input[name="role"]:checked');
+
+        if (!division) errors.divisionError = 'Division is required';
+        if (!district) errors.districtError = 'District is required';
+        if (!bloodGroup) errors.bloodGroupError = 'Blood group is required';
+        if (!role) errors.roleError = 'Please select a role';
+      }
+
+      if (step === 3) {
+        const age = document.getElementById('age').value;
+        const weight = document.getElementById('weight').value;
+        const agreeTerms = document.getElementById('agreeTerms').checked;
+
+        if (!age || age < 18) errors.ageError = 'Must be 18 or older';
+        if (!weight || weight < 50) errors.weightError = 'Minimum weight is 50kg';
+        if (!agreeTerms) errors.termsError = 'You must agree to terms';
+      }
+
+      // Show errors
+      Object.keys(errors).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+          element.textContent = errors[key];
+          element.classList.add('show');
+        }
+      });
+
+      return Object.keys(errors).length === 0;
+    }
+
+    async function submitForm() {
+      if (!isFormValid(3) && document.getElementById('roleDonor').checked) return;
+
+      const formData = {
+        name: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        password: document.getElementById('password').value,
+        role: document.querySelector('input[name="role"]:checked')?.value || 'requester',
+        division: document.getElementById('division').value,
+        district: document.getElementById('district').value,
+        blood_group: document.getElementById('bloodGroup').value,
+        nid_number: document.getElementById('nid').value,
+      };
+
+      // Add donor fields if needed
+      if (formData.role === 'donor') {
+        formData.weight = document.getElementById('weight').value;
+        formData.age = document.getElementById('age').value;
+      }
+
+      showSpinner();
+
+      try {
+        const response = await apiPost('/auth/register', formData);
+        hideSpinner();
+
+        if (response.success) {
+          localStorage.setItem('token', response.token);
+          showToast('Registration successful!', 'success');
+          
+          setTimeout(() => {
+            if (formData.role === 'donor') {
+              window.location.href = 'donor-portal.html';
+            } else {
+              window.location.href = 'index.html';
+            }
+          }, 1500);
+        } else {
+          showToast(response.message || 'Registration failed', 'error');
+        }
+      } catch (error) {
+        hideSpinner();
+        showToast('An error occurred', 'error');
+        console.error('Registration error:', error);
+      }
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitForm();
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', initForm);
+  </script>
+</body>
+</html>

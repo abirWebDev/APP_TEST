@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin Dashboard - Red Life Blood Bank Management System">
+  <title>Dashboard - Red Life</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    /* Quick styles for dashboard */
+    .chart-container { position: relative; height: 300px; }
+  </style>
+</head>
+<body>
+  <!-- Dashboard Navigation -->
+  <div class="dashboard-navbar">
+    <div class="navbar-left">
+      <div class="logo">🩸 Red Life</div>
+      <input type="text" placeholder="🔍 Search..." style="padding: 8px 15px; border: 1px solid var(--border-color); border-radius: 5px; width: 250px;">
+    </div>
+    <div class="navbar-right">
+      <div class="notification-bell">
+        🔔
+        <span class="notification-badge" id="notifyBadge">0</span>
+      </div>
+      <div class="user-profile">
+        <div class="user-avatar" id="userInitial">A</div>
+        <div>
+          <small style="display: block; color: #999;">Admin</small>
+          <strong id="userEmail">admin@redlife.com</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <li><a href="#" onclick="openSection('dashboard')" class="nav-link active"><span class="icon">📊</span> Dashboard</a></li>
+      <li><a href="#" onclick="openSection('donors')" class="nav-link"><span class="icon">👥</span> Donors</a></li>
+      <li><a href="#" onclick="openSection('requests')" class="nav-link"><span class="icon">🩹</span> Requests</a></li>
+      <li><a href="#" onclick="openSection('stock')" class="nav-link"><span class="icon">📦</span> Blood Stock</a></li>
+      <li><a href="#" onclick="openSection('hospitals')" class="nav-link"><span class="icon">🏥</span> Hospitals</a></li>
+      <li><a href="#" onclick="openSection('notifications')" class="nav-link"><span class="icon">📢</span> Notifications</a></li>
+      <li><a href="#" onclick="logout()" class="nav-link" style="color: var(--danger);"><span class="icon">🚪</span> Logout</a></li>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="dashboard-section active">
+      <h2>📊 Dashboard Overview</h2>
+      
+      <div class="summary-cards">
+        <div class="summary-card donors">
+          <div class="card-icon">👥</div>
+          <div class="card-value" id="totalDonors">0</div>
+          <div class="card-label">Total Donors</div>
+        </div>
+        <div class="summary-card stock">
+          <div class="card-icon">🩸</div>
+          <div class="card-value" id="totalUnits">0</div>
+          <div class="card-label">Blood Units</div>
+        </div>
+        <div class="summary-card requests">
+          <div class="card-icon">⏰</div>
+          <div class="card-value" id="pendingRequests">0</div>
+          <div class="card-label">Pending Requests</div>
+        </div>
+        <div class="summary-card hospitals">
+          <div class="card-icon">🏥</div>
+          <div class="card-value" id="totalHospitals">0</div>
+          <div class="card-label">Hospitals</div>
+        </div>
+      </div>
+
+      <div class="charts-container">
+        <div class="chart-card">
+          <h4>Blood Group Distribution</h4>
+          <div class="chart-container">
+            <canvas id="bloodGroupChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Monthly Donations</h4>
+          <div class="chart-container">
+            <canvas id="donationChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Requests Trend</h4>
+          <div class="chart-container">
+            <canvas id="requestsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h3>📋 Recent Blood Requests</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Blood Group</th>
+              <th>Units</th>
+              <th>Hospital</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recentRequestsTable">
+            <tr><td colspan="7" style="text-align: center; color: #999;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Other sections (condensed for brevity) -->
+    <div id="donors" class="dashboard-section">
+      <h2>👥 Donor Management</h2>
+      <div class="search-filter">
+        <input type="text" id="donorSearch" placeholder="Search donors...">
+        <select id="donorBloodFilter">
+          <option value="">All Blood Groups</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadDonorsTable()">Filter</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Blood Group</th>
+              <th>Phone</th>
+              <th>Location</th>
+              <th>Last Donation</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="donorsTable">
+            <tr><td colspan="7" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="requests" class="dashboard-section">
+      <h2>🩹 Blood Requests</h2>
+      <div class="search-filter">
+        <select id="requestStatus">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="fulfilled">Fulfilled</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadRequestsTable()">Filter</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Blood Group</th>
+              <th>Hospital</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTable">
+            <tr><td colspan="6" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="stock" class="dashboard-section">
+      <h2>📦 Blood Stock Management</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px;" id="stockCards">
+        <!-- Populated by JS -->
+      </div>
+      <div class="table-container">
+        <div class="table-header">
+          <h3>Stock History</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Blood Group</th>
+              <th>Available Units</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="stockTable">
+            <tr><td colspan="4" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="hospitals" class="dashboard-section">
+      <h2>🏥 Hospital Management</h2>
+      <button class="btn btn-primary" onclick="showAddHospitalModal()" style="margin-bottom: 20px;">+ Add Hospital</button>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Hospital Name</th>
+              <th>Location</th>
+              <th>Phone</th>
+              <th>Verified</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="hospitalsTable">
+            <tr><td colspan="5" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="notifications" class="dashboard-section">
+      <h2>📢 Notifications</h2>
+      <button class="btn btn-outline" onclick="markAllRead()" style="margin-bottom: 20px;">Mark All as Read</button>
+      <div id="notificationsList"></div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    // Initialize dashboard on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check if user is logged in
+      if (!isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Check if user is admin
+      const user = getCurrentUser();
+      if (!user || user.role !== 'admin') {
+        showToast('Unauthorized: Only admins can access this dashboard', 'error');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1500);
+        return;
+      }
+
+      // Update user display
+      const userEmail = document.getElementById('userEmail');
+      const userInitial = document.getElementById('userInitial');
+      if (userEmail) userEmail.textContent = user.email;
+      if (userInitial) userInitial.textContent = user.email.charAt(0).toUpperCase();
+
+      // Load dashboard data
+      await loadDashboardData();
+    });
+
+    // Handle section switching
+    function openSection(sectionId) {
+      document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+      const section = document.getElementById(sectionId);
+      if (section) section.classList.add('active');
+      
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      event.target.closest('a')?.classList.add('active');
+    }
+  </script>
+          document.getElementById('pendingRequests').textContent = requestsRes.count;
+        }
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+      }
+    }
+
+    async function loadDonorsTable() {
+      try {
+        const response = await apiGet('/donors');
+        if (response.success) {
+          const html = response.data.map(donor => `
+            <tr>
+              <td>${donor.name}</td>
+              <td><span class="badge" style="background: ${bloodGroupColor(donor.blood_group)}; color: white;">${donor.blood_group}</span></td>
+              <td>${donor.phone}</td>
+              <td>${donor.division}, ${donor.district}</td>
+              <td>${donor.days_since_donation || 'N/A'} days ago</td>
+              <td><span class="badge ${donor.is_available ? 'fulfilled' : 'cancelled'}">${donor.is_available ? '✓ Available' : '✗ Unavailable'}</span></td>
+              <td><button class="action-buttons" onclick="alert('View donor details')">View</button></td>
+            </tr>
+          `).join('');
+          document.getElementById('donorsTable').innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error loading donors:', error);
+      }
+    }
+
+    async function loadRequestsTable() {
+      try {
+        const response = await apiGet('/requests');
+        if (response.success) {
+          const html = response.data.slice(0, 10).map(req => `
+            <tr>
+              <td>${req.patient_name}</td>
+              <td><span class="badge" style="background: ${bloodGroupColor(req.blood_group)}; color: white;">${req.blood_group}</span></td>
+              <td>${req.hospital_name}</td>
+              <td><span class="badge ${req.urgency === 'critical' ? 'critical' : req.urgency === 'urgent' ? 'urgent' : 'pending'}">${req.urgency.toUpperCase()}</span></td>
+              <td><span class="badge ${req.status === 'fulfilled' ? 'fulfilled' : req.status === 'cancelled' ? 'cancelled' : 'pending'}">${req.status.toUpperCase()}</span></td>
+              <td><button class="action-buttons" onclick="updateRequestStatus(${req.id})">Update</button></td>
+            </tr>
+          `).join('');
+          document.getElementById('requestsTable').innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error loading requests:', error);
+      }
+    }
+
+    async function loadStockData() {
+      try {
+        const response = await apiGet('/stock');
+        if (response.success) {
+          const cardsHtml = response.data.map(stock => `
+            <div style="background: var(--white); padding: 15px; border-radius: 8px; border-left: 4px solid ${bloodGroupColor(stock.blood_group)}; text-align: center;">
+              <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">${stock.blood_group}</div>
+              <div style="font-size: 2rem; font-weight: 700; color: ${stock.stock_status === 'HIGH' ? '#28a745' : stock.stock_status === 'MEDIUM' ? '#ffc107' : '#dc3545'};">${stock.units_available}</div>
+              <small style="color: #999;">units</small>
+            </div>
+          `).join('');
+          document.getElementById('stockCards').innerHTML = cardsHtml;
+
+          const tableHtml = response.data.map(stock => `
+            <tr>
+              <td>${stock.blood_group}</td>
+              <td>${stock.units_available}</td>
+              <td><span class="badge ${stock.stock_status === 'HIGH' ? 'fulfilled' : stock.stock_status === 'MEDIUM' ? 'urgent' : 'cancelled'}">${stock.stock_status}</span></td>
+              <td>${formatDate(stock.updated_at)}</td>
+            </tr>
+          `).join('');
+          document.getElementById('stockTable').innerHTML = tableHtml;
+        }
+      } catch (error) {
+        console.error('Error loading stock:', error);
+      }
+    }
+
+    async function loadHospitalsTable() {
+      try {
+        const response = await apiGet('/hospitals');
+        if (response.success) {
+          const html = response.data.map(hospital => `
+            <tr>
+              <td>${hospital.name}</td>
+              <td>${hospital.division}, ${hospital.district}</td>
+              <td>${hospital.phone}</td>
+              <td><span class="badge ${hospital.is_verified ? 'fulfilled' : 'cancelled'}">${hospital.is_verified ? '✓ Verified' : '✗ Pending'}</span></td>
+              <td><button class="action-buttons" onclick="alert('View hospital')">View</button></td>
+            </tr>
+          `).join('');
+          document.getElementById('hospitalsTable').innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error loading hospitals:', error);
+      }
+    }
+
+    async function loadNotifications() {
+      // Placeholder - normally load from API
+      document.getElementById('notificationsList').innerHTML = '<p style="text-align: center; color: #999;">No new notifications</p>';
+    }
+
+    function initCharts() {
+      // Blood Group Distribution
+      const bgCtx = document.getElementById('bloodGroupChart')?.getContext('2d');
+      if (bgCtx) {
+        bloodGroupChart = new Chart(bgCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+            datasets: [{
+              data: [45, 12, 68, 8, 15, 5, 120, 35],
+              backgroundColor: ['#FF6B6B', '#FF8C8C', '#8B0000', '#A52A2A', '#DC143C', '#B22222', '#FF0000', '#CC0000']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      // Monthly Donations
+      const donCtx = document.getElementById('donationChart')?.getContext('2d');
+      if (donCtx) {
+        donationChart = new Chart(donCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+              label: 'Donations',
+              data: [45, 52, 48, 61, 55, 67],
+              backgroundColor: '#8B0000'
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      // Requests Trend
+      const reqCtx = document.getElementById('requestsChart')?.getContext('2d');
+      if (reqCtx) {
+        requestsChart = new Chart(reqCtx, {
+          type: 'line',
+          data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+              label: 'Requests',
+              data: [12, 19, 15, 22],
+              borderColor: '#CC0000',
+              backgroundColor: 'rgba(204, 0, 0, 0.1)',
+              tension: 0.4
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function updateRequestStatus(requestId) {
+      alert(`Update status for request ${requestId}`);
+    }
+
+    function showAddHospitalModal() {
+      alert('Add hospital modal - implement modal functionality');
+    }
+
+    function markAllRead() {
+      showToast('Marked all notifications as read', 'success');
+    }
+  </script>
+</body>
+</html>
