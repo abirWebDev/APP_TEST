@@ -1,153 +1,66 @@
--- ============================================================================
--- RED LIFE - Blood Bank Management System for Bangladesh
--- Database: red_life_db
--- ============================================================================
-
-CREATE DATABASE IF NOT EXISTS red_life_db;
+﻿-- RED LIFE - Blood Bank Management System for Bangladesh
+CREATE DATABASE IF NOT EXISTS red_life_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE red_life_db;
 
--- Disable foreign key checks temporarily to avoid constraint issues
 SET FOREIGN_KEY_CHECKS=0;
 
--- ============================================================================
--- TABLE: divisions
--- Purpose: Bangladesh administrative divisions
--- ============================================================================
+-- Divisions: Bangladesh administrative divisions
 CREATE TABLE IF NOT EXISTS divisions (
   division_name VARCHAR(50) PRIMARY KEY,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- TABLE: districts
--- Purpose: Districts within Bangladesh divisions
--- ============================================================================
+-- Districts within Bangladesh divisions
 CREATE TABLE IF NOT EXISTS districts (
   id INT PRIMARY KEY AUTO_INCREMENT,
   district_name VARCHAR(50) NOT NULL,
   division_name VARCHAR(50) NOT NULL,
-  FOREIGN KEY (division_name) REFERENCES divisions(division_name),
-  UNIQUE KEY unique_district_division (district_name, division_name)
-);
+  UNIQUE KEY unique_district_division (district_name, division_name),
+  FOREIGN KEY (division_name) REFERENCES divisions(division_name) ON DELETE RESTRICT,
+  INDEX idx_division (division_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- TABLE: users
--- Purpose: Core user management for admin, donors, and requesters
--- ============================================================================
+-- Blood stock inventory for all 8 blood groups
+CREATE TABLE IF NOT EXISTS blood_stock (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') UNIQUE NOT NULL,
+  units_available INT DEFAULT 0,
+  source VARCHAR(50) DEFAULT 'donation',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   
+  INDEX idx_blood_group (blood_group)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Core user management (admin, donors, requesters)
 CREATE TABLE IF NOT EXISTS users (
   id INT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   phone VARCHAR(20) NOT NULL,
-  role ENUM('admin', 'donor', 'requester') NOT NULL,
+  role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
   division VARCHAR(50) NOT NULL,
   district VARCHAR(50) NOT NULL,
   thana VARCHAR(50),
-  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,  
+  is_donor_available BOOLEAN DEFAULT FALSE COMMENT 'Toggle: user wants to donate',
+  nid_number VARCHAR(20) UNIQUE COMMENT 'National ID number',
+  weight INT COMMENT 'Weight in kg',
+  age INT COMMENT 'Age in years',
+  medical_conditions VARCHAR(255) COMMENT 'Medical conditions',
+  last_donation_date DATE COMMENT 'Last donation date',
+  total_donations INT DEFAULT 0,
   is_active BOOLEAN DEFAULT TRUE,
-  FOREIGN KEY (division) REFERENCES divisions(division_name),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (division) REFERENCES divisions(division_name) ON DELETE RESTRICT,
   INDEX idx_role (role),
   INDEX idx_blood_group (blood_group),
   INDEX idx_division (division),
-  INDEX idx_email (email)
-);
+  INDEX idx_email (email),
+  INDEX idx_donor_available (is_donor_available),
+  INDEX idx_is_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- TABLE: donors
--- Purpose: Specific donor information and eligibility tracking
--- ============================================================================
-CREATE TABLE IF NOT EXISTS donors (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  user_id INT UNIQUE NOT NULL,
-  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
-  last_donation_date DATE,
-  total_donations INT DEFAULT 0,
-  is_available BOOLEAN DEFAULT TRUE,
-  weight INT NOT NULL COMMENT 'Weight in kg',
-  age INT NOT NULL,
-  medical_conditions VARCHAR(255),
-  nid_number VARCHAR(20) UNIQUE NOT NULL,
-  division VARCHAR(50) NOT NULL,
-  district VARCHAR(50) NOT NULL,
-  thana VARCHAR(50),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (division) REFERENCES divisions(division_name),
-  INDEX idx_blood_group (blood_group),
-  INDEX idx_available (is_available),
-  INDEX idx_division (division)
-);
-
--- ============================================================================
--- TABLE: blood_requests
--- Purpose: Track blood requests from hospitals and individuals
--- ============================================================================
-CREATE TABLE IF NOT EXISTS blood_requests (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  requester_id INT NOT NULL,
-  patient_name VARCHAR(100) NOT NULL,
-  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
-  units_needed INT NOT NULL,
-  hospital_name VARCHAR(100) NOT NULL,
-  hospital_division VARCHAR(50) NOT NULL,
-  hospital_district VARCHAR(50) NOT NULL,
-  urgency ENUM('normal', 'urgent', 'critical') DEFAULT 'normal',
-  status ENUM('pending', 'fulfilled', 'cancelled') DEFAULT 'pending',
-  needed_by_date DATE NOT NULL,
-  contact_phone VARCHAR(20) NOT NULL,
-  note TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (hospital_division) REFERENCES divisions(division_name),
-  INDEX idx_blood_group (blood_group),
-  INDEX idx_status (status),
-  INDEX idx_urgency (urgency),
-  INDEX idx_needed_by_date (needed_by_date)
-);
-
--- ============================================================================
--- TABLE: blood_stock
--- Purpose: Centralized blood inventory management
--- ============================================================================
-CREATE TABLE IF NOT EXISTS blood_stock (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') UNIQUE NOT NULL,
-  units_available INT DEFAULT 0,
-  expiry_date DATE,
-  source ENUM('donation', 'purchase') DEFAULT 'donation',
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_blood_group (blood_group)
-);
-
--- ============================================================================
--- TABLE: donations
--- Purpose: Track individual blood donations
--- ============================================================================
-CREATE TABLE IF NOT EXISTS donations (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  donor_id INT NOT NULL,
-  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
-  units_donated INT NOT NULL,
-  donation_date DATE NOT NULL,
-  blood_bank_name VARCHAR(100) NOT NULL,
-  location_division VARCHAR(50) NOT NULL,
-  location_district VARCHAR(50) NOT NULL,
-  request_id INT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (donor_id) REFERENCES donors(id) ON DELETE CASCADE,
-  FOREIGN KEY (request_id) REFERENCES blood_requests(id) ON DELETE SET NULL,
-  FOREIGN KEY (location_division) REFERENCES divisions(division_name),
-  INDEX idx_donor_id (donor_id),
-  INDEX idx_donation_date (donation_date),
-  INDEX idx_blood_group (blood_group)
-);
-
--- ============================================================================
--- TABLE: hospitals
--- Purpose: Registered hospitals and blood banks
--- ============================================================================
+-- Registered hospitals and blood banks
 CREATE TABLE IF NOT EXISTS hospitals (
   id INT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL UNIQUE,
@@ -159,220 +72,181 @@ CREATE TABLE IF NOT EXISTS hospitals (
   email VARCHAR(100),
   is_verified BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (division) REFERENCES divisions(division_name),
+  FOREIGN KEY (division) REFERENCES divisions(division_name) ON DELETE RESTRICT,
   INDEX idx_division (division),
-  INDEX idx_verified (is_verified)
-);
+  INDEX idx_verified (is_verified),
+  INDEX idx_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- TABLE: notifications
--- Purpose: System notifications for users
--- ============================================================================
-CREATE TABLE IF NOT EXISTS notifications (
+-- Patient blood requests with urgency and status tracking
+CREATE TABLE IF NOT EXISTS blood_requests (
   id INT PRIMARY KEY AUTO_INCREMENT,
-  user_id INT NOT NULL,
-  message VARCHAR(255) NOT NULL,
-  type ENUM('request', 'donation', 'alert', 'info') DEFAULT 'info',
-  is_read BOOLEAN DEFAULT FALSE,
+  patient_name VARCHAR(100) NOT NULL,
+  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
+  units_needed INT NOT NULL DEFAULT 1 COMMENT 'Number of blood units needed',
+  urgency ENUM('low', 'medium', 'high', 'critical') DEFAULT 'medium',
+  hospital_id INT,
+  requester_id INT NOT NULL,
+  reason VARCHAR(255) COMMENT 'Reason for blood requirement',
+  request_status ENUM('pending', 'fulfilled', 'cancelled') DEFAULT 'pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX idx_user_id (user_id),
-  INDEX idx_is_read (is_read),
-  INDEX idx_created_at (created_at)
-);
+  fulfilled_at TIMESTAMP NULL,
+  FOREIGN KEY (hospital_id) REFERENCES hospitals(id) ON DELETE SET NULL,
+  FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE RESTRICT,
+  INDEX idx_status (request_status),
+  INDEX idx_urgency (urgency),
+  INDEX idx_blood_group (blood_group),
+  INDEX idx_hospital (hospital_id),
+  INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- VIEWS
--- ============================================================================
+-- Blood donations tracking
+CREATE TABLE IF NOT EXISTS blood_donations (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  donor_id INT NOT NULL,
+  blood_group ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-') NOT NULL,
+  units_donated INT DEFAULT 1 COMMENT 'Number of units donated',
+  donation_date DATE NOT NULL,
+  health_check_passed BOOLEAN DEFAULT TRUE,
+  notes VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (donor_id) REFERENCES users(id) ON DELETE RESTRICT,
+  INDEX idx_donor (donor_id),
+  INDEX idx_blood_group (blood_group),
+  INDEX idx_date (donation_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- View: available_donors_view
--- Purpose: Quick access to available donors with key information
-CREATE VIEW available_donors_view AS
-SELECT 
-  d.id,
-  u.name,
-  d.blood_group,
-  u.phone,
-  u.division,
-  u.district,
-  d.last_donation_date,
-  d.total_donations,
-  d.is_available,
-  DATEDIFF(CURDATE(), d.last_donation_date) as days_since_donation
-FROM donors d
-JOIN users u ON d.user_id = u.id
-WHERE d.is_available = TRUE
-  AND u.is_active = TRUE
-  AND (d.last_donation_date IS NULL OR DATEDIFF(CURDATE(), d.last_donation_date) >= 56)
-ORDER BY d.last_donation_date DESC;
-
--- View: blood_stock_summary_view
--- Purpose: Summary of blood stock status
-CREATE VIEW blood_stock_summary_view AS
-SELECT 
-  blood_group,
-  units_available,
-  CASE 
-    WHEN units_available > 10 THEN 'HIGH'
-    WHEN units_available BETWEEN 5 AND 10 THEN 'MEDIUM'
-    WHEN units_available > 0 THEN 'LOW'
-    ELSE 'CRITICAL'
-  END as stock_status,
-  updated_at
-FROM blood_stock
-ORDER BY blood_group;
-
--- View: recent_requests_view
--- Purpose: Track recent blood requests
-CREATE VIEW recent_requests_view AS
-SELECT 
-  br.id,
-  br.patient_name,
-  br.blood_group,
-  br.units_needed,
-  br.hospital_name,
-  br.urgency,
-  br.status,
-  br.needed_by_date,
-  DATEDIFF(br.needed_by_date, CURDATE()) as days_remaining,
-  bs.units_available
-FROM blood_requests br
-LEFT JOIN blood_stock bs ON br.blood_group = bs.blood_group
-WHERE br.status = 'pending'
-ORDER BY br.urgency DESC, br.needed_by_date ASC;
-
--- ============================================================================
--- INSERT: Bangladesh Divisions
--- ============================================================================
-INSERT INTO divisions (division_name) VALUES
+-- Seed data for divisions
+INSERT IGNORE INTO divisions (division_name) VALUES
 ('Dhaka'),
 ('Chittagong'),
-('Rajshahi'),
 ('Khulna'),
 ('Barisal'),
 ('Sylhet'),
+('Rajshahi'),
 ('Rangpur'),
 ('Mymensingh');
 
--- ============================================================================
--- INSERT: Districts (Sample for each division)
--- ============================================================================
-INSERT INTO districts (district_name, division_name) VALUES
--- Dhaka Division
-('Dhaka', 'Dhaka'),
-('Gazipur', 'Dhaka'),
-('Narayanganj', 'Dhaka'),
-('Tangail', 'Dhaka'),
--- Chittagong Division
-('Chittagong', 'Chittagong'),
-('Cox\'s Bazar', 'Chittagong'),
-('Sylhet', 'Sylhet'),
-('Comilla', 'Chittagong'),
--- Rajshahi Division
-('Rajshahi', 'Rajshahi'),
-('Naogaon', 'Rajshahi'),
-('Bogura', 'Rajshahi'),
--- Khulna Division
-('Khulna', 'Khulna'),
-('Jashore', 'Khulna'),
-('Barisal', 'Barisal'),
--- Barisal Division
-('Patuakhali', 'Barisal'),
-('Pirojpur', 'Barisal'),
--- Rangpur Division
-('Rangpur', 'Rangpur'),
-('Dinajpur', 'Rangpur'),
--- Mymensingh Division
-('Mymensingh', 'Mymensingh'),
-('Jamalpur', 'Mymensingh');
+-- Seed data for blood stock
+INSERT IGNORE INTO blood_stock (blood_group, units_available) VALUES
+('A+', 15),
+('A-', 8),
+('B+', 12),
+('B-', 6),
+('AB+', 5),
+('AB-', 3),
+('O+', 20),
+('O-', 10);
 
--- ============================================================================
--- INSERT: Blood Stock (All 8 blood groups)
--- ============================================================================
-INSERT INTO blood_stock (blood_group, units_available, source) VALUES
-('A+', 45, 'donation'),
-('A-', 12, 'donation'),
-('B+', 68, 'donation'),
-('B-', 8, 'donation'),
-('AB+', 15, 'donation'),
-('AB-', 5, 'donation'),
-('O+', 120, 'donation'),
-('O-', 35, 'donation');
+-- Seed admin user (for demo/testing)
+-- NOTE: password "admin123" is stored as bcrypt hash.
+-- If bcrypt hash needs to change, re-generate it and update this line.
+INSERT INTO users (
+  name, email, password_hash, phone, role,
+  division, district, thana, blood_group,
+  is_donor_available, nid_number, weight, age, medical_conditions,
+  last_donation_date, total_donations, is_active
+) VALUES (
+  'Admin', 'admin@gmail.com',
+  '$2a$10$urqLFguvLBE7hS8NHd/O7Oyk/ygUiatSxb9cl8lb/h4Ctqzri79fi',
+  '01700000000', 'admin',
+  'Dhaka', 'Dhaka', NULL, 'O+',
+  FALSE, '10000000000000', 70, 30, NULL,
+  NULL, 0, TRUE
+)
+ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash), role=VALUES(role), is_active=VALUES(is_active);
 
--- ============================================================================
--- INSERT: Sample Users (Admin, Donors, Requesters)
--- ============================================================================
-INSERT INTO users (name, email, password_hash, phone, role, division, district, blood_group) VALUES
-('Admin User', 'admin@redlife.com', '$2a$10$..admin_hash..', '01700000001', 'admin', 'Dhaka', 'Dhaka', 'O+'),
-('Mohammad Rahim', 'rahim@email.com', '$2a$10$..hash1..', '01711223344', 'donor', 'Dhaka', 'Dhaka', 'A+'),
-('Fatema Begum', 'fatema@email.com', '$2a$10$..hash2..', '01712334455', 'donor', 'Chittagong', 'Chittagong', 'B+'),
-('Ahmed Hassan', 'ahmed@email.com', '$2a$10$..hash3..', '01713445566', 'donor', 'Rajshahi', 'Rajshahi', 'O+'),
-('Sophia Khan', 'sophia@email.com', '$2a$10$..hash4..', '01714556677', 'donor', 'Khulna', 'Khulna', 'AB+'),
-('Jalal Ahmed', 'jalal@email.com', '$2a$10$..hash5..', '01715667788', 'donor', 'Barisal', 'Barisal', 'B-'),
-('Requester One', 'req1@email.com', '$2a$10$..hash6..', '01716778899', 'requester', 'Dhaka', 'Dhaka', 'A+'),
-('Requester Two', 'req2@email.com', '$2a$10$..hash7..', '01717889900', 'requester', 'Sylhet', 'Sylhet', 'O+');
+-- =========================================
+-- District seed data (Bangladesh)
+-- =========================================
+INSERT IGNORE INTO districts (district_name, division_name) VALUES
+('Dhaka','Dhaka'),('Faridpur','Dhaka'),('Gazipur','Dhaka'),('Gopalganj','Dhaka'),
+('Kishoreganj','Dhaka'),('Madaripur','Dhaka'),('Manikganj','Dhaka'),('Munshiganj','Dhaka'),
+('Narayanganj','Dhaka'),('Narsingdi','Dhaka'),('Rajbari','Dhaka'),('Shariatpur','Dhaka'),
+('Tangail','Dhaka'),
+('Bandarban','Chittagong'),('Brahmanbaria','Chittagong'),('Chandpur','Chittagong'),
+('Chittagong','Chittagong'),("Cox's Bazar",'Chittagong'),('Comilla','Chittagong'),
+('Feni','Chittagong'),('Khagrachari','Chittagong'),('Lakshmipur','Chittagong'),
+('Noakhali','Chittagong'),('Rangamati','Chittagong'),
+('Bogura','Rajshahi'),('Chapainawabganj','Rajshahi'),('Joypurhat','Rajshahi'),
+('Naogaon','Rajshahi'),('Natore','Rajshahi'),('Pabna','Rajshahi'),
+('Rajshahi','Rajshahi'),('Sirajganj','Rajshahi'),
+('Bagerhat','Khulna'),('Chuadanga','Khulna'),('Jashore','Khulna'),('Jhenaidah','Khulna'),
+('Khulna','Khulna'),('Kushtia','Khulna'),('Magura','Khulna'),('Meherpur','Khulna'),
+('Narail','Khulna'),('Satkhira','Khulna'),
+('Barguna','Barisal'),('Barisal','Barisal'),('Bhola','Barisal'),('Jhalokati','Barisal'),
+('Patuakhali','Barisal'),('Pirojpur','Barisal'),
+('Habiganj','Sylhet'),('Moulvibazar','Sylhet'),('Sunamganj','Sylhet'),('Sylhet','Sylhet'),
+('Dinajpur','Rangpur'),('Gaibandha','Rangpur'),('Kurigram','Rangpur'),
+('Lalmonirhat','Rangpur'),('Nilphamari','Rangpur'),('Panchagarh','Rangpur'),
+('Rangpur','Rangpur'),('Thakurgaon','Rangpur'),
+('Jamalpur','Mymensingh'),('Mymensingh','Mymensingh'),('Netrokona','Mymensingh'),('Sherpur','Mymensingh');
 
--- ============================================================================
--- INSERT: Sample Donors Details
--- ============================================================================
-INSERT INTO donors (user_id, blood_group, weight, age, medical_conditions, nid_number, division, district, last_donation_date, total_donations, is_available) VALUES
-(2, 'A+', 65, 28, 'None', '1234567890123456', 'Dhaka', 'Dhaka', '2026-02-10', 8, TRUE),
-(3, 'B+', 58, 32, 'None', '1234567890123457', 'Chittagong', 'Chittagong', '2026-01-15', 5, TRUE),
-(4, 'O+', 72, 35, 'Diabetes (Controlled)', '1234567890123458', 'Rajshahi', 'Rajshahi', '2025-12-20', 12, TRUE),
-(5, 'AB+', 62, 26, 'None', '1234567890123459', 'Khulna', 'Khulna', '2026-03-05', 3, TRUE),
-(6, 'B-', 70, 40, 'None', '1234567890123460', 'Barisal', 'Barisal', '2025-11-30', 15, FALSE);
+-- =========================================
+-- blood_requests columns required by controllers
+-- =========================================
+ALTER TABLE blood_requests
+  MODIFY COLUMN urgency ENUM('low','medium','high','critical','normal','urgent') DEFAULT 'medium',
+  ADD COLUMN IF NOT EXISTS hospital_name VARCHAR(100) AFTER hospital_id,
+  ADD COLUMN IF NOT EXISTS hospital_division VARCHAR(50),
+  ADD COLUMN IF NOT EXISTS hospital_district VARCHAR(50),
+  ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(20),
+  ADD COLUMN IF NOT EXISTS note TEXT,
+  ADD COLUMN IF NOT EXISTS needed_by_date DATE,
+  ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
 
--- ============================================================================
--- INSERT: Sample Blood Requests
--- ============================================================================
-INSERT INTO blood_requests (requester_id, patient_name, blood_group, units_needed, hospital_name, hospital_division, hospital_district, urgency, status, needed_by_date, contact_phone, note) VALUES
-(7, 'Mr. Karim Ahmed', 'A+', 2, 'Dhaka Medical Center', 'Dhaka', 'Dhaka', 'urgent', 'pending', '2026-04-18', '01700001111', 'Post-operative blood required'),
-(8, 'Mrs. Nadia Islam', 'O+', 4, 'Sylhet Medical Hospital', 'Sylhet', 'Sylhet', 'critical', 'pending', '2026-04-17', '01700002222', 'Emergency - major surgery'),
-(7, 'Baby Aiyansh Biswas', 'O+', 1, 'DMCH', 'Dhaka', 'Dhaka', 'normal', 'fulfilled', '2026-05-01', '01700003333', 'Regular checkup blood'),
-(8, 'Mr. Salim Hassan', 'B+', 3, 'Sylhet Medical Hospital', 'Sylhet', 'Sylhet', 'urgent', 'pending', '2026-04-20', '01700004444', 'Accident victim'),
-(7, 'Ms. Lubna Akhter', 'AB+', 2, 'Dhaka Medical Center', 'Dhaka', 'Dhaka', 'normal', 'pending', '2026-04-25', '01700005555', 'Routine transfusion');
+-- =========================================
+-- donor_offers table
+-- =========================================
+CREATE TABLE IF NOT EXISTS donor_offers (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  request_id INT NOT NULL,
+  donor_id INT NOT NULL,
+  blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
+  status ENUM('pending','accepted','rejected','withdrawn') DEFAULT 'pending',
+  accepted_at TIMESTAMP NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (request_id) REFERENCES blood_requests(id) ON DELETE CASCADE,
+  FOREIGN KEY (donor_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY unique_offer (request_id, donor_id),
+  INDEX idx_request (request_id),
+  INDEX idx_donor (donor_id),
+  INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- INSERT: Sample Donations
--- ============================================================================
-INSERT INTO donations (donor_id, blood_group, units_donated, donation_date, blood_bank_name, location_division, location_district, request_id) VALUES
-(1, 'A+', 1, '2026-02-10', 'Red Crescent Blood Bank - Dhaka', 'Dhaka', 'Dhaka', NULL),
-(2, 'B+', 1, '2026-01-15', 'Chittagong Blood Services', 'Chittagong', 'Chittagong', NULL),
-(3, 'O+', 2, '2025-12-20', 'Rajshahi Central Blood Bank', 'Rajshahi', 'Rajshahi', 1),
-(4, 'AB+', 1, '2026-03-05', 'Khulna Hospital Blood Bank', 'Khulna', 'Khulna', NULL),
-(1, 'A+', 1, '2026-04-10', 'Red Crescent Blood Bank - Dhaka', 'Dhaka', 'Dhaka', 4);
+-- =========================================
+-- donations table (used by donor controllers)
+-- =========================================
+CREATE TABLE IF NOT EXISTS donations (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
+  units_donated INT DEFAULT 1,
+  donation_date DATE NOT NULL,
+  blood_bank_name VARCHAR(100),
+  location_division VARCHAR(50),
+  location_district VARCHAR(50),
+  request_id INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (request_id) REFERENCES blood_requests(id) ON DELETE SET NULL,
+  INDEX idx_user (user_id),
+  INDEX idx_request (request_id),
+  INDEX idx_date (donation_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- INSERT: Sample Hospitals
--- ============================================================================
-INSERT INTO hospitals (name, address, division, district, phone, email, is_verified) VALUES
-('Dhaka Medical Center', '123 Medical Road, Dhaka', 'Dhaka', 'Dhaka', '01600000001', 'info@dhakamedical.com', TRUE),
-('DMCH - Dhaka Medical College Hospital', '456 Dhaka City, Dhaka', 'Dhaka', 'Dhaka', '01600000002', 'blood@dmch.gov.bd', TRUE),
-('CMCH - Chittagong Medical College Hospital', '789 Chittagong Port, Chittagong', 'Chittagong', 'Chittagong', '01600000003', 'blood@cmch.gov.bd', TRUE),
-('Rajshahi Medical Institute', '321 Rajshahi City, Rajshahi', 'Rajshahi', 'Rajshahi', '01600000004', 'blood@rmi.gov.bd', TRUE),
-('Sylhet Medical Hospital', '654 Sylhet City, Sylhet', 'Sylhet', 'Sylhet', '01600000005', 'info@sylhetmedical.com', TRUE);
+-- =========================================
+-- Sample hospitals
+-- =========================================
+INSERT IGNORE INTO hospitals (name, address, division, district, phone, email, is_verified) VALUES
+('Dhaka Medical College Hospital','Secretariat Rd, Dhaka','Dhaka','Dhaka','02-55165000','info@dmch.gov.bd',TRUE),
+('Square Hospital Ltd.','18/F, Bir Uttam Qazi Nuruzzaman Sarak, Dhaka','Dhaka','Dhaka','02-8159457','info@squarehospital.com',TRUE),
+('United Hospital Ltd.','Plot 15, Road 71, Gulshan, Dhaka','Dhaka','Dhaka','02-8836444','info@unitedhospital.com',TRUE),
+('Chittagong Medical College Hospital','K.B. Fazlul Kader Road, Chittagong','Chittagong','Chittagong','031-619400','info@cmch.gov.bd',TRUE),
+('Rajshahi Medical College Hospital','Medical College Road, Rajshahi','Rajshahi','Rajshahi','0721-776600','info@rmch.gov.bd',TRUE),
+('Khulna Medical College Hospital','KDA Avenue, Khulna','Khulna','Khulna','041-760350','info@kmc.gov.bd',TRUE),
+('Sylhet M.A.G. Osmani Medical College Hospital','Medical College Road, Sylhet','Sylhet','Sylhet','0821-713667','info@magomch.gov.bd',TRUE),
+('Mymensingh Medical College Hospital','Charpara, Mymensingh','Mymensingh','Mymensingh','091-66066','info@mmch.gov.bd',TRUE),
+('Rangpur Medical College Hospital','Rangpur','Rangpur','Rangpur','0521-62225','info@rmc.gov.bd',TRUE);
 
--- ============================================================================
--- INSERT: Sample Notifications
--- ============================================================================
-INSERT INTO notifications (user_id, message, type, is_read) VALUES
-(2, 'Your donation helped save 2 lives! Thank you!', 'donation', TRUE),
-(3, 'New blood request in your area - contact to help!', 'request', FALSE),
-(4, 'Critical blood request for O+ in Rajshahi', 'alert', FALSE),
-(5, 'Your profile has been verified. Welcome to Red Life!', 'info', TRUE),
-(6, 'You are eligible to donate again from 2026-05-26', 'info', TRUE);
-
--- ============================================================================
--- CREATE INDEXES for Performance
--- ============================================================================
-CREATE INDEX idx_donation_donor_date ON donations(donor_id, donation_date);
-CREATE INDEX idx_request_status_date ON blood_requests(status, created_at);
-CREATE INDEX idx_user_email_role ON users(email, role);
-CREATE INDEX idx_hospital_division ON hospitals(division, is_verified);
-
--- ============================================================================
--- End of Database Schema
--- ============================================================================
-
--- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS=1;

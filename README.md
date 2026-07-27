@@ -1,31 +1,39 @@
-# 🩸 Red Life - Blood Bank Management System for Bangladesh
+# Red Life - Blood Bank Management System
 
-## Project Overview
+## Overview
 
-**Red Life** is a comprehensive, full-stack Blood Bank Management System specifically designed for Bangladesh. It enables efficient coordination between blood donors, patients in need, hospitals, and medical professionals to facilitate blood transfusions during emergencies and planned medical procedures.
+Red Life is a full-stack web application that connects blood donors, patients in need, and hospitals across Bangladesh. It streamlines the blood donation process and makes it easier to coordinate emergency blood transfusions.
 
-**Status**: ✅ Complete Full-Stack Implementation (Backend API, Frontend UI, Database)
+**Features:**
+- Donor registration and availability management
+- Real-time blood request system
+- Admin dashboard for inventory management
+- Hospital and blood bank integration
+- Mobile-responsive design
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Node.js (v14+)
-- MySQL (v5.7+)
+- MySQL (v5.7+) — XAMPP works fine
 - Modern web browser (Chrome, Firefox, Safari, Edge)
 
 ### Installation
 
 #### 1. Database Setup
 ```bash
-# Import the database schema
-mysql -u root -p < database/red_life_db.sql
+# Make sure MySQL is running (XAMPP control panel → MySQL Start)
+
+# Import the complete database schema (creates DB, all tables, seeds data):
+C:\xampp\mysql\bin\mysql.exe -u root < database/red_life_db.sql
 
 # This creates:
-# - 8 divisions and 64 districts
-# - Core tables: users, donors, blood_requests, blood_stock, donations, hospitals
-# - Utility views for query optimization
+# - 8 divisions and 64 districts of Bangladesh
+# - Core tables: users, blood_requests, blood_stock, blood_donations, donations
+# - Plus: donor_offers, hospitals (with sample hospitals)
+# - Default admin user (see Default Credentials below)
 ```
 
 #### 2. Backend Setup
@@ -34,34 +42,124 @@ cd backend
 npm install
 ```
 
-Create `.env` file with credentials:
+Create `.env` file in `backend/`:
 ```env
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=your_password
+DB_PASSWORD=
 DB_NAME=red_life_db
-JWT_SECRET=your-secret-key
+JWT_SECRET=redlife_secret_2024_bangladesh_blood_bank
+JWT_EXPIRE=7d
 PORT=5000
-CORS_ORIGIN=http://localhost:3000
+CORS_ORIGIN=http://localhost,http://localhost:80,http://localhost:3000,http://127.0.0.1
+NODE_ENV=development
 ```
 
 Start the server:
 ```bash
 npm run dev    # Development with nodemon
-# OR
-npm start      # Production
 ```
 
-Server runs on `http://localhost:5000`
+Server runs on `http://localhost:5000` ✅
 
 #### 3. Frontend Setup
-Simply open `frontend/index.html` in a browser or serve through a local web server:
+Serve the `frontend/` folder with any static server:
 ```bash
 cd frontend
-python -m http.server 3000  # Or use any static server
+# If you have Python:
+python -m http.server 3000
+
+# Otherwise (Node-only):
+npx http-server -p 3000 -c-1
 ```
 
-Access the application: `http://localhost:3000`
+Access the application: `http://localhost:3000` ✅
+
+---
+
+## Default Admin Credentials
+
+| Field    | Value              |
+|----------|--------------------|
+| Email    | `admin@gmail.com`  |
+| Password | `admin123`         |
+| Role     | `admin`            |
+
+> **First login:** Go to http://localhost:3000/login.html and use the credentials above to access the Admin Dashboard.
+
+---
+
+## Project Setup Checklist
+
+Run these commands **the very first time only**:
+
+```powershell
+# 1. Start XAMPP MySQL (open the XAMPP Control Panel and click "Start" for MySQL)
+
+# 2. Import database
+Get-Content database\red_life_db.sql | C:\xampp\mysql\bin\mysql.exe -u root
+
+# 3. Backend
+cd backend
+npm install
+# (create .env file as shown above)
+npm run dev
+
+# 4. Frontend (in a NEW terminal)
+cd frontend
+npx http-server -p 3000 -c-1
+```
+
+**Every subsequent time**, just steps 1, 3, 4 — database is already imported.
+
+---
+
+## API Endpoints
+
+### Auth
+- `POST /api/auth/register` — Register new user
+- `POST /api/auth/login` — Login (returns JWT token)
+- `GET /api/auth/profile` — Get logged-in user (requires token)
+- `PUT /api/auth/profile` — Update profile
+- `PUT /api/auth/toggle-donor` — Toggle donor availability
+
+### Donors
+- `GET /api/donors` — List available donors (filters: blood_group, division, district)
+- `GET /api/donors/:id` — Get single donor
+- `GET /api/donors/my/donations` — My donation history
+- `POST /api/donors/donate` — Record a donation
+- `PUT /api/donors/update-profile` — Update donor profile
+
+### Blood Requests
+- `GET /api/requests` — All requests (filters: status, urgency)
+- `GET /api/requests/my` — My requests
+- `GET /api/requests/:id` — Single request
+- `POST /api/requests` — Create request (requires token)
+- `PUT /api/requests/:id/status` — Update status (admin)
+- `PUT /api/requests/:id/my-status` — Update own request
+- `DELETE /api/requests/:id` — Delete request
+- `GET /api/requests/:id/offers` — Offers for request
+
+### Offers
+- `POST /api/offers` — Make offer (donor)
+- `PUT /api/offers/:id/accept` — Accept offer
+- `PUT /api/offers/:id/reject` — Reject offer
+- `GET /api/offers/my` — My offers
+
+### Stock
+- `GET /api/stock` — All blood stock with status
+- `GET /api/stock/:blood_group` — Single blood group
+- `PUT /api/stock/update` — Update stock (admin)
+
+### Hospitals
+- `GET /api/hospitals` — List hospitals (filter: division)
+- `GET /api/hospitals/:id` — Single hospital
+- `POST /api/hospitals` — Create (admin)
+- `PUT /api/hospitals/:id` — Update (admin)
+- `DELETE /api/hospitals/:id` — Delete (admin)
+
+### Health
+- `GET /api/health` — API status check
 
 ---
 
